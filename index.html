@@ -70,12 +70,21 @@ header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:s
 .ch.dim{opacity:.35}
 @keyframes pop{50%{transform:scale(1.08)}}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.fb{min-height:64px;margin-top:14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;text-align:center}
+.fb{flex-wrap:wrap;gap:0 10px;min-height:64px;margin-top:14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;text-align:center}
 .fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
 .parent{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
 .pbtn{background:var(--card);border-radius:16px;padding:8px 18px;min-height:48px;font-weight:700;font-size:17px;border:2px solid var(--line)}
 .pbtn.main{background:var(--kid);color:#fff;border-color:var(--kid);font-size:22px;padding:8px 28px}
 .pnote{font-size:13px;color:var(--soft);text-align:center;margin-top:8px}
+.ch.code{font-size:clamp(22px,5vw,34px);letter-spacing:.06em;white-space:normal}
+.ch.grp{min-height:150px}
+.lenrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
+.lenrow .pbtn{min-width:56px}.lenrow .pbtn[aria-pressed=true]{background:var(--kid);color:#fff;border-color:var(--kid)}
+.best{display:inline-flex;align-items:center;gap:4px;font-size:15px;color:var(--soft)}.best svg{width:18px;height:18px}
+.streak{display:block;font-size:20px;color:var(--kid)}
+.missed{text-align:start;max-width:640px;margin:8px auto;padding-inline-start:28px;display:grid;gap:12px}
+.missed li{background:light-dark(#fff3c4,#3d3363);border-radius:16px;padding:10px 14px;font-weight:700}
+.missed .t{align-items:flex-start}.rv{display:block;font-size:28px;color:var(--good)}.mans .t{display:inline-flex}.mbig{font-size:26px;font-weight:800}.mans{color:var(--good)}
 .fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
 .fr b{display:block;padding:2px 8px}.fr b:first-child{border-bottom:4px solid currentColor}
 /* end */
@@ -92,6 +101,7 @@ header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:s
 <body>
 <header>
   <button class="home-btn" id="home" aria-label="Home">Home</button>
+  <button class="home-btn" id="snd" aria-label="Sound on or off"></button>
   <div class="langs" id="langs" role="group" aria-label="Language">
     <button data-l="en">English</button>
     <button data-l="ur"><span class="ur">اردو</span></button>
@@ -113,7 +123,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 /* ---------- state ---------- */
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem('kidsgame') || '{}'); } catch (e) {}
-const S = { lang: saved.lang || 'all', stars: saved.stars || { h: 0, u: 0, m: 0 } };
+const S = { lang: saved.lang || 'all', stars: saved.stars || { h: 0, u: 0, m: 0 }, best: saved.best || {}, len: saved.len || 10, sound: saved.sound !== false };
 const save = () => { try { localStorage.setItem('kidsgame', JSON.stringify(S)); } catch (e) {} };
 let kid = null, game = null, round = null;
 
@@ -170,6 +180,11 @@ const W = {
   again2: ['Play again', 'دوبارہ کھیلو', 'بیا لوبه وکه'],
   other: ['Other games', 'دوسرے کھیل', 'نورې لوبې'],
   got: ['Stars this round', 'اس باری کے ستارے', 'د دې ځل ستوري'],
+  review: ['Let us look again', 'آؤ دوبارہ دیکھیں', 'راځه بیا یې وګورو'],
+  perfect: ['All correct on the first try!', 'سب پہلی بار میں درست!', 'ټول په اول ځل سم!'],
+  howmany: ['Questions', 'سوال', 'پوښتنې'],
+  best: ['Best', 'بہترین', 'تر ټولو ښه'],
+  streak: ['in a row!', 'لگاتار!', 'پرله پسې!'],
   title: ['Learning Games', 'سیکھنے کے کھیل', 'د زده کړې لوبې'],
   pick: ['Who is playing?', 'کون کھیل رہا ہے؟', 'څوک لوبه کوي؟'],
   choose: ['Choose a game', 'کھیل چنو', 'لوبه وټاکه'],
@@ -307,15 +322,121 @@ const GAMES = {
 // tables of 2, 5 and 10
 GAMES.tab2.gen = () => { const t = pick([2, 5, 10]), b = rnd(1, 10); return { prompt: W.mul, big: `${t} × ${b} = ?`, choices: numChoices(t * b, t === 2 ? 4 : t, 0), ans: t * b, reveal: `${t} × ${b} = ${t * b}` }; };
 
+/* ---------- computers ---------- */
+const PC = {
+  monitor: ['monitor (screen)', 'مانیٹر (اسکرین)', 'مانیټر (سکرین)', `<rect x="8" y="12" width="84" height="56" rx="5" fill="#2b2f3a"/><rect x="14" y="18" width="72" height="44" fill="#5ec8ff"/><path d="M22 52l14-14 10 10 8-8 14 12z" fill="#22a84a"/><circle cx="70" cy="28" r="5" fill="#ffc21a"/><rect x="44" y="68" width="12" height="12" fill="#555"/><rect x="30" y="80" width="40" height="7" rx="3" fill="#555"/>`],
+  keyboard: ['keyboard', 'کی بورڈ', 'کیبورډ', `<rect x="4" y="28" width="92" height="44" rx="6" fill="#2b2f3a"/>` + [0, 1, 2].map(r => Array.from({ length: 9 }, (_, c) => `<rect x="${10 + c * 9.2}" y="${33 + r * 10}" width="7" height="7" rx="1.5" fill="#e8ecf3"/>`).join('')).join('') + `<rect x="26" y="63" width="48" height="5" rx="2" fill="#e8ecf3"/>`],
+  mouse: ['mouse', 'ماؤس', 'ماؤس', `<path d="M50 4c0 10 8 8 8 18" stroke="#555" stroke-width="3" fill="none"/><rect x="30" y="22" width="40" height="66" rx="20" fill="#e8ecf3" stroke="#2b2f3a" stroke-width="4"/><path d="M30 46h40M50 22v24" stroke="#2b2f3a" stroke-width="4"/><rect x="47" y="28" width="6" height="11" rx="3" fill="#1f8fd6"/>`],
+  printer: ['printer', 'پرنٹر', 'پرنټر', `<rect x="26" y="8" width="48" height="30" fill="#fff" stroke="#999" stroke-width="2"/><rect x="8" y="34" width="84" height="38" rx="6" fill="#2b2f3a"/><circle cx="80" cy="46" r="4" fill="#22a84a"/><rect x="24" y="60" width="52" height="32" fill="#fff" stroke="#999" stroke-width="2"/><path d="M32 70h36M32 78h28" stroke="#1f8fd6" stroke-width="3"/>`],
+  cpu: ['CPU (system unit)', 'سی پی یو', 'سي پي یو', `<rect x="28" y="6" width="44" height="88" rx="5" fill="#2b2f3a"/><rect x="36" y="16" width="28" height="6" rx="2" fill="#6b7280"/><rect x="36" y="28" width="28" height="6" rx="2" fill="#6b7280"/><circle cx="50" cy="70" r="7" fill="none" stroke="#5ec8ff" stroke-width="3"/><path d="M50 61v8" stroke="#5ec8ff" stroke-width="3"/>`],
+  speaker: ['speaker', 'اسپیکر', 'سپیکر', `<rect x="26" y="6" width="48" height="88" rx="8" fill="#2b2f3a"/><circle cx="50" cy="30" r="11" fill="#6b7280"/><circle cx="50" cy="30" r="4" fill="#111"/><circle cx="50" cy="66" r="17" fill="#6b7280"/><circle cx="50" cy="66" r="6" fill="#111"/>`],
+};
+const pcSvg = k => `<svg viewBox="0 0 100 100">${PC[k][3]}</svg>`;
+const COMP2 = [
+  [['Which part do we type letters with?', 'حروف ٹائپ کرنے کے لیے ہم کیا استعمال کرتے ہیں؟', 'د تورو ټایپ کولو لپاره څه استعمالوو؟'], 'keyboard', 'mouse', 'speaker'],
+  [['Which part shows pictures and words?', 'تصویریں اور الفاظ کون دکھاتا ہے؟', 'انځورونه او لفظونه څه ښايي؟'], 'monitor', 'keyboard', 'mouse'],
+  [['Which part do we use to point and click?', 'اشارہ اور کلک کرنے کے لیے کیا استعمال کرتے ہیں؟', 'د اشارې او کلیک لپاره څه استعمالوو؟'], 'mouse', 'printer', 'speaker'],
+  [['Which part prints on paper?', 'کاغذ پر کون چھاپتا ہے؟', 'په کاغذ څه چاپ کوي؟'], 'printer', 'monitor', 'mouse'],
+  [['Which part gives us sound?', 'آواز کس سے آتی ہے؟', 'اواز له څه نه راځي؟'], 'speaker', 'keyboard', 'printer'],
+  [['Which part is the brain of the computer?', 'کمپیوٹر کا دماغ کون سا ہے؟', 'د کمپیوټر دماغ کوم یو دی؟'], 'cpu', 'mouse', 'speaker'],
+];
+const COMP2W = [
+  [['Is a computer a living thing?', 'کیا کمپیوٹر جاندار ہے؟', 'آیا کمپیوټر ژوندی شی دی؟'], ['No', 'نہیں', 'نه'], ['Yes', 'ہاں', 'هو']],
+  [['Before using a computer, our hands should be…', 'کمپیوٹر استعمال کرنے سے پہلے ہاتھ کیسے ہوں؟', 'د کمپیوټر نه مخکې لاسونه باید څنګه وي؟'], ['clean and dry', 'صاف اور خشک', 'پاک او وچ'], ['wet', 'گیلے', 'لانده'], ['oily', 'چکنے', 'غوړ']],
+  [['How do we turn on a computer?', 'کمپیوٹر کیسے چلاتے ہیں؟', 'کمپیوټر څنګه چالانوو؟'], ['press the power button', 'پاور بٹن دبا کر', 'د پاور بټن په کېکاږلو'], ['shake it', 'ہلا کر', 'په ښورولو'], ['pour water on it', 'پانی ڈال کر', 'په اوبو اچولو']],
+  [['Which one is NOT a part of a computer?', 'ان میں کون سا کمپیوٹر کا حصہ نہیں؟', 'په دې کې کوم یو د کمپیوټر برخه نه ده؟'], ['football', 'فٹ بال', 'فوټبال'], ['keyboard', 'کی بورڈ', 'کیبورډ'], ['mouse', 'ماؤس', 'ماؤس']],
+  [['Which key makes a space between words?', 'الفاظ کے درمیان جگہ کون سی کی دیتی ہے؟', 'د لفظونو مینځ کې ځای کومه کیلي ورکوي؟'], ['space bar', 'اسپیس بار', 'سپېس بار'], ['enter', 'انٹر', 'انټر'], ['shift', 'شفٹ', 'شفټ']],
+  [['How long should we play on a screen each day?', 'روزانہ اسکرین پر کتنی دیر کھیلنا چاہیے؟', 'هره ورځ په سکرین باندې څومره وخت لوبه وکړو؟'], ['a little, then go outside', 'تھوڑی دیر، پھر باہر کھیلو', 'لږ وخت، بیا بهر لوبه'], ['all day', 'سارا دن', 'ټوله ورځ'], ['all night', 'ساری رات', 'ټوله شپه']],
+];
+const COMP4 = [
+  [['A keyboard is an … device.', 'کی بورڈ کس قسم کا آلہ ہے؟', 'کیبورډ کوم ډول اله ده؟'], ['input', 'ان پٹ', 'ان پټ'], ['output', 'آؤٹ پٹ', 'آوټ پټ']],
+  [['Which one is an output device?', 'ان میں آؤٹ پٹ آلہ کون سا ہے؟', 'په دې کې آوټ پټ اله کومه ده؟'], ['printer', 'پرنٹر', 'پرنټر'], ['keyboard', 'کی بورڈ', 'کیبورډ'], ['mouse', 'ماؤس', 'ماؤس']],
+  [['Which one is an input device?', 'ان میں ان پٹ آلہ کون سا ہے؟', 'په دې کې ان پټ اله کومه ده؟'], ['microphone', 'مائیکروفون', 'مایکروفون'], ['speaker', 'اسپیکر', 'سپیکر'], ['monitor', 'مانیٹر', 'مانیټر']],
+  [['Where do we save files to keep them?', 'فائلیں محفوظ رکھنے کے لیے کیا استعمال کرتے ہیں؟', 'فایلونه د ساتلو لپاره څه کاروو؟'], ['hard disk or USB', 'ہارڈ ڈسک یا یو ایس بی', 'هارډ ډسک یا یو ایس بي'], ['speaker', 'اسپیکر', 'سپیکر'], ['mouse', 'ماؤس', 'ماؤس']],
+  [['Which one is software?', 'ان میں سافٹ ویئر کون سا ہے؟', 'په دې کې سافټویر کوم یو دی؟'], ['a game app', 'گیم ایپ', 'د لوبې اپ'], ['mouse', 'ماؤس', 'ماؤس'], ['keyboard', 'کی بورڈ', 'کیبورډ']],
+  [['Which one is hardware?', 'ان میں ہارڈ ویئر کون سا ہے؟', 'په دې کې هارډویر کوم یو دی؟'], ['monitor', 'مانیٹر', 'مانیټر'], ['a game app', 'گیم ایپ', 'د لوبې اپ'], ['a web page', 'ویب پیج', 'ویب پاڼه']],
+  [['A list of steps to do a job is called an…', 'کام کے قدموں کی ترتیب وار فہرست کو کیا کہتے ہیں؟', 'د یو کار د ګامونو لړۍ ته څه وايي؟'], ['algorithm', 'الگورتھم', 'الګوریتم'], ['printer', 'پرنٹر', 'پرنټر'], ['email', 'ای میل', 'ایمیل']],
+  [['Someone online asks for your password. What do you do?', 'آن لائن کوئی پاس ورڈ مانگے تو کیا کرو گے؟', 'که څوک په انټرنیټ پاسورډ وغواړي، څه به کوې؟'], ["don't share it, tell a parent", 'نہ بتاؤ، امی ابو کو بتاؤ', 'مه یې ورکوه، مور پلار ته ووایه'], ['share it', 'بتا دو', 'ورکه یې'], ['tell everyone', 'سب کو بتا دو', 'ټولو ته ووایه']],
+  [['A computer keeps everything as…', 'کمپیوٹر ہر چیز کس شکل میں رکھتا ہے؟', 'کمپیوټر هر شی په کومه بڼه ساتي؟'], ['0s and 1s', '0 اور 1', '0 او 1'], ['letters only', 'صرف حروف', 'یوازې توري'], ['pictures only', 'صرف تصویریں', 'یوازې انځورونه']],
+  [['The brain of the computer that does the thinking is the…', 'کمپیوٹر کا دماغ جو سوچتا ہے؟', 'د کمپیوټر دماغ چې فکر کوي؟'], ['CPU', 'سی پی یو', 'سي پي یو'], ['monitor', 'مانیٹر', 'مانیټر'], ['printer', 'پرنٹر', 'پرنټر']],
+  [['A mistake in a computer program is called a…', 'پروگرام کی غلطی کو کیا کہتے ہیں؟', 'د پروګرام غلطۍ ته څه وايي؟'], ['bug', 'بگ', 'بګ'], ['mouse', 'ماؤس', 'ماؤس'], ['folder', 'فولڈر', 'فولډر']],
+  [['Which one connects computers all over the world?', 'دنیا بھر کے کمپیوٹرز کو کون جوڑتا ہے؟', 'د ټولې نړۍ کمپیوټرونه څه سره نښلوي؟'], ['the internet', 'انٹرنیٹ', 'انټرنیټ'], ['a printer', 'پرنٹر', 'پرنټر'], ['a pencil', 'پنسل', 'پنسل']],
+];
+
+/* ---------- robot coding ---------- */
+const DIRS = { '↑': [0, -1], '↓': [0, 1], '←': [-1, 0], '→': [1, 0] };
+function robotQ(N, walls, comp) {
+  for (let tries = 0; tries < 200; tries++) {
+    const cells = shuffle(Array.from({ length: N * N }, (_, i) => [i % N, Math.floor(i / N)]));
+    const [s, g] = cells, wall = new Set(cells.slice(2, 2 + walls).map(c => c + ''));
+    // BFS
+    const key = c => c + '', prev = { [key(s)]: null }, q = [s];
+    while (q.length) { const c = q.shift(); if (key(c) === key(g)) break; for (const [d, [dx, dy]] of Object.entries(DIRS)) { const n = [c[0] + dx, c[1] + dy]; if (n[0] < 0 || n[1] < 0 || n[0] >= N || n[1] >= N || wall.has(key(n)) || key(n) in prev) continue; prev[key(n)] = [c, d]; q.push(n); } }
+    if (!(key(g) in prev)) continue;
+    const path = []; let c = key(g); while (prev[c]) { path.unshift(prev[c][1]); c = key(prev[c][0]); }
+    if (path.length < 2 || path.length > (comp ? 9 : 5)) continue;
+    const ok = p => { let x = s[0], y = s[1]; for (const d of p) { x += DIRS[d][0]; y += DIRS[d][1]; if (x < 0 || y < 0 || x >= N || y >= N || wall.has(x + ',' + y)) return false; } return x === g[0] && y === g[1]; };
+    const right = path.join(''), opts = new Set([right]), ds = Object.keys(DIRS);
+    for (let k = 0; k < 80 && opts.size < 3; k++) {
+      const p = path.slice(), m = rnd(0, 2), i = rnd(0, p.length - 1);
+      if (m === 0) p[i] = pick(ds); else if (m === 1) p.splice(i, 1); else p.splice(i, 0, pick(ds));
+      if (p.length && !ok(p)) opts.add(p.join(''));
+    }
+    if (opts.size < 3) continue;
+    const show = str => { const a = [...str]; if (!comp) return a.join(' '); const out = []; for (let i = 0; i < a.length;) { let j = i; while (a[j] === a[i]) j++; out.push(j - i > 1 ? `${j - i}×${a[i]}` : a[i]); i = j; } return out.join('  '); };
+    const cs = 48, W2 = N * cs;
+    let svg = `<svg viewBox="-2 -2 ${W2 + 4} ${W2 + 4}" style="width:min(100%,${N * 62}px);height:auto">`;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) svg += `<rect x="${x * cs}" y="${y * cs}" width="${cs}" height="${cs}" fill="${(x + y) % 2 ? '#e9f6ff' : '#d6eefc'}" stroke="#9cc9e6"/>`;
+    for (const w of wall) { const [x, y] = w.split(',').map(Number); svg += `<rect x="${x * cs + 5}" y="${y * cs + 5}" width="${cs - 10}" height="${cs - 10}" rx="8" fill="#8a5a2b"/><path d="M${x * cs + 10} ${y * cs + 20}h28M${x * cs + 10} ${y * cs + 32}h28" stroke="#6b4320" stroke-width="3"/>`; }
+    svg += `<g transform="translate(${g[0] * cs + 4} ${g[1] * cs + 4}) scale(1)"><path d="M20 2l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffc21a" stroke="#d99500" stroke-width="1.5"/></g>`;
+    svg += `<g transform="translate(${s[0] * cs + 6} ${s[1] * cs + 4})"><rect x="6" y="10" width="24" height="22" rx="5" fill="#1f8fd6"/><rect x="11" y="15" width="5" height="5" rx="1" fill="#fff"/><rect x="20" y="15" width="5" height="5" rx="1" fill="#fff"/><path d="M18 10V4" stroke="#1f8fd6" stroke-width="2.5"/><circle cx="18" cy="3" r="3" fill="#e5484d"/><rect x="9" y="32" width="6" height="6" fill="#2b2f3a"/><rect x="21" y="32" width="6" height="6" fill="#2b2f3a"/></g></svg>`;
+    return { prompt: ['Which arrows take the robot to the star? (Brown boxes are walls.)', 'کون سے تیر روبوٹ کو ستارے تک لے جائیں گے؟ (بھورے ڈبے دیواریں ہیں)', 'کوم غشي روبوټ ستوري ته رسوي؟ (نسواري ډبې دېوالونه دي)'], vis: svg, choices: shuffle([...opts]).map(o => ({ html: show(o), v: o, cls: 'code' })), ans: right, reveal: show(right) };
+  }
+}
+
+/* ---------- binary ---------- */
+function binaryQ() {
+  const n = rnd(1, 15), bits = [8, 4, 2, 1];
+  const vis = bits.map(b => { const on = n & b; return `<div style="text-align:center;font-weight:800"><svg viewBox="0 0 40 50" style="width:54px;height:68px"><path d="M20 4a14 14 0 0 0-8 25v7h16v-7a14 14 0 0 0-8-25z" fill="${on ? '#ffc21a' : '#c9ccd4'}" stroke="#555" stroke-width="2"/><rect x="13" y="38" width="14" height="8" rx="2" fill="#777"/>${on ? '<path d="M20 0v-6M4 8l-5-4M36 8l5-4" stroke="#ffc21a" stroke-width="3"/>' : ''}</svg><div>${b}</div><div style="font-size:26px">${on ? 1 : 0}</div></div>`; }).join('');
+  const parts = bits.filter(b => n & b);
+  return { prompt: ['Lit bulbs are 1. Add their numbers. What number is it?', 'جلتا بلب 1 ہے۔ ان کے عدد جمع کرو۔ کون سا عدد بنا؟', 'بل بلب 1 دی. د هغوی عددونه جمع که. کوم عدد جوړ شو؟'], big: bits.map(b => n & b ? 1 : 0).join(''), vis, choices: numChoices(n, 4, 0), ans: n, reveal: `${parts.join(' + ')} = ${n}` };
+}
+
+/* ---------- Habeeba: which group has more ---------- */
+function moreQ() {
+  const k = pick(Object.keys(SPR)); let a = rnd(1, 7), b = rnd(1, 7); while (a === b) b = rnd(1, 7);
+  const more = Math.random() < .65, c = more ? (a > b ? 'A' : 'B') : (a < b ? 'A' : 'B');
+  const grp = n => `<span style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:180px">${sp(k).repeat(n).replaceAll('class="sp"', 'class="sp" style="width:36px;height:36px"')}</span>`;
+  const o = OBJ[k];
+  return { prompt: more ? [`Which side has more ${o[0]}?`, `کس طرف زیادہ ${o[1]} ہیں؟`, `کوم خوا ډېر ${o[2]} دي؟`] : [`Which side has fewer ${o[0]}?`, `کس طرف کم ${o[1]} ہیں؟`, `کوم خوا لږ ${o[2]} دي؟`], choices: [{ html: grp(a), v: 'A', cls: 'grp' }, { html: grp(b), v: 'B', cls: 'grp' }], ans: c, reveal: `${a} ${more ? (a > b ? '>' : '<') : (a < b ? '<' : '>')} ${b}` };
+}
+Object.assign(GAMES, {
+  more: { t: ['More or fewer', 'زیادہ یا کم', 'ډېر که لږ'], ic: () => `<svg viewBox="0 0 40 40"><circle cx="8" cy="12" r="5" fill="#e84a7f"/><circle cx="8" cy="26" r="5" fill="#e84a7f"/><circle cx="20" cy="19" r="5" fill="#e84a7f"/><circle cx="33" cy="19" r="5" fill="#1f8fd6"/></svg>`, gen: moreQ },
+  comp2: { t: ['Computers', 'کمپیوٹر', 'کمپیوټر'], ic: () => pcSvg('monitor'), gen() {
+    if (Math.random() < .3) return sciQ(COMP2W)();
+    if (Math.random() < .5) { const k = pick(Object.keys(PC)), opts = [k, ...shuffle(Object.keys(PC).filter(x => x !== k)).slice(0, 3)], p = PC[k];
+      return { prompt: [`Find the ${p[0]}.`, `${p[1]} ڈھونڈو۔`, `${p[2]} پیدا که.`], choices: shuffle(opts).map(o => ({ html: pcSvg(o), v: o })), ans: k, reveal: T(p.slice(0, 3)) }; }
+    const [q, ...ks] = pick(COMP2);
+    return { prompt: q, choices: shuffle(ks).map(o => ({ html: pcSvg(o), v: o })), ans: ks[0], reveal: T(PC[ks[0]].slice(0, 3)) };
+  } },
+  code2: { t: ['Robot coding', 'روبوٹ کوڈنگ', 'روبوټ کوډنګ'], ic: () => `<svg viewBox="0 0 40 40"><rect x="8" y="12" width="24" height="20" rx="5" fill="#1f8fd6"/><rect x="13" y="17" width="5" height="5" fill="#fff"/><rect x="22" y="17" width="5" height="5" fill="#fff"/><path d="M20 12V6" stroke="#1f8fd6" stroke-width="2.5"/><circle cx="20" cy="5" r="3" fill="#e5484d"/></svg>`, gen: () => robotQ(4, rnd(0, 2), false) },
+  comp4: { t: ['Computers', 'کمپیوٹر', 'کمپیوټر'], ic: () => pcSvg('cpu'), gen: sciQ(COMP4) },
+  code4: { t: ['Robot coding', 'روبوٹ کوڈنگ', 'روبوټ کوډنګ'], ic: () => `<svg viewBox="0 0 40 40"><rect x="8" y="12" width="24" height="20" rx="5" fill="#f07c1b"/><rect x="13" y="17" width="5" height="5" fill="#fff"/><rect x="22" y="17" width="5" height="5" fill="#fff"/><path d="M20 12V6" stroke="#f07c1b" stroke-width="2.5"/><circle cx="20" cy="5" r="3" fill="#e5484d"/></svg>`, gen: () => robotQ(5, rnd(3, 5), true) },
+  bin: { t: ['Binary numbers', 'بائنری اعداد', 'باینري عددونه'], ic: () => `<svg viewBox="0 0 40 40"><text x="20" y="27" text-anchor="middle" font-size="15" font-weight="800" fill="#f07c1b" font-family="Baloo 2,sans-serif">1011</text></svg>`, gen: binaryQ },
+});
+const NUMW = [null, ['one', 'ایک', 'یو'], ['two', 'دو', 'دوه'], ['three', 'تین', 'درې'], ['four', 'چار', 'څلور'], ['five', 'پانچ', 'پنځه'], ['six', 'چھ', 'شپږ'], ['seven', 'سات', 'اووه'], ['eight', 'آٹھ', 'اته'], ['nine', 'نو', 'نهه'], ['ten', 'دس', 'لس']];
+{ const g0 = GAMES.count.gen; GAMES.count.gen = function () { const q = g0.call(this); q.reveal = `${q.ans} ${T(NUMW[q.ans])}`; return q; }; }
+
 const KIDS = {
-  h: { name: ['Habeeba', 'حبیبہ', 'حبیبه'], cls: ['Pre-school', 'پری اسکول', 'وړکتون'], color: '#e84a7f', games: ['count', 'colour', 'shape', 'abc', 'alif'], pic: SHAPE.heart('#e84a7f') },
-  u: { name: ['Umar', 'عمر', 'عمر'], cls: ['Class 2', 'دوسری جماعت', 'دویم ټولګی'], color: '#1f8fd6', games: ['add', 'sub', 'bigger', 'tens', 'tab2', 'sci2'], pic: `<path d="M50 8l14 30h-28z" fill="#1f8fd6"/><rect x="36" y="38" width="28" height="40" rx="6" fill="#1f8fd6"/><circle cx="50" cy="52" r="7" fill="#fff"/><path d="M36 64l-12 18h12zM64 64l12 18H64z" fill="#ff8a1f"/><path d="M44 80h12l-6 14z" fill="#ffc21a"/>` },
-  m: { name: ['Maleeha', 'ملیحہ', 'ملیحه'], cls: ['Class 4', 'چوتھی جماعت', 'څلورم ټولګی'], color: '#f07c1b', games: ['times', 'div', 'big', 'frac', 'round', 'sci4'], pic: `<circle cx="50" cy="50" r="24" fill="#f07c1b"/><ellipse cx="50" cy="50" rx="44" ry="14" fill="none" stroke="#7a4bd0" stroke-width="6" transform="rotate(-20 50 50)"/><circle cx="80" cy="20" r="5" fill="#ffc21a"/>` },
+  h: { name: ['Habeeba', 'حبیبہ', 'حبیبه'], cls: ['Pre-school', 'پری اسکول', 'وړکتون'], color: '#e84a7f', games: ['count', 'more', 'colour', 'shape', 'abc', 'alif'], pic: SHAPE.heart('#e84a7f') },
+  u: { name: ['Umar', 'عمر', 'عمر'], cls: ['Class 2', 'دوسری جماعت', 'دویم ټولګی'], color: '#1f8fd6', games: ['add', 'sub', 'bigger', 'tens', 'tab2', 'sci2', 'comp2', 'code2'], pic: `<path d="M50 8l14 30h-28z" fill="#1f8fd6"/><rect x="36" y="38" width="28" height="40" rx="6" fill="#1f8fd6"/><circle cx="50" cy="52" r="7" fill="#fff"/><path d="M36 64l-12 18h12zM64 64l12 18H64z" fill="#ff8a1f"/><path d="M44 80h12l-6 14z" fill="#ffc21a"/>` },
+  m: { name: ['Maleeha', 'ملیحہ', 'ملیحه'], cls: ['Class 4', 'چوتھی جماعت', 'څلورم ټولګی'], color: '#f07c1b', games: ['times', 'div', 'big', 'frac', 'round', 'sci4', 'comp4', 'code4', 'bin'], pic: `<circle cx="50" cy="50" r="24" fill="#f07c1b"/><ellipse cx="50" cy="50" rx="44" ry="14" fill="none" stroke="#7a4bd0" stroke-width="6" transform="rotate(-20 50 50)"/><circle cx="80" cy="20" r="5" fill="#ffc21a"/>` },
 };
 
 /* ---------- sound + speech ---------- */
 let ac;
 function beep(ok) {
+  if (!S.sound) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const notes = ok ? [523, 659, 784] : [220, 180];
@@ -358,13 +479,15 @@ function home() {
 function openKid(id) {
   kid = id; const k = KIDS[id]; document.documentElement.style.setProperty('--kid', k.color);
   app.innerHTML = `<div class="kidhead"><svg viewBox="0 0 100 100" width="64" height="64">${k.pic}</svg><div><div class="nm">${T(k.name)}</div><div class="cl">${T(k.cls)}</div></div><div class="stars">${STAR()} ${S.stars[id] || 0}</div></div>
+  <div class="lenrow"><b>${T(W.howmany)}</b>${[5, 10, 20].map(n => `<button class="pbtn len" data-n="${n}" aria-pressed="${S.len === n}">${n}</button>`).join('')}</div>
   <h2 class="prompt" style="margin:0 0 12px">${T(W.choose)}</h2>
-  <div class="games">${k.games.map(g => `<button class="game" data-g="${g}"><span class="ic"><svg viewBox="0 0 40 40" class="ic">${GAMES[g].ic().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></span>${T(GAMES[g].t)}</button>`).join('')}</div>`;
+  <div class="games">${k.games.map(g => { const b = S.best[id + ':' + g]; return `<button class="game" data-g="${g}"><span class="ic"><svg viewBox="0 0 40 40" class="ic">${GAMES[g].ic().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></span>${T(GAMES[g].t)}${b ? `<span class="best">${STAR()} ${b}/10</span>` : ''}</button>`; }).join('')}</div>`;
   app.querySelectorAll('.game').forEach(b => b.onclick = () => start(b.dataset.g));
+  app.querySelectorAll('.len').forEach(b => b.onclick = () => { S.len = +b.dataset.n; save(); openKid(id); });
   snap();
 }
 function start(g) {
-  game = g; round = { n: 0, total: 10, stars: 0, q: null, tries: 0, done: false, seen: new Set() };
+  game = g; round = { n: 0, total: S.len, stars: 0, q: null, tries: 0, done: false, seen: new Set(), missed: [], streak: 0, ended: false };
   next();
 }
 function next() {
@@ -389,7 +512,7 @@ function draw() {
     <button class="pbtn" id="show">${T(W.show)}</button>
     <button class="pbtn main" id="nx" hidden>${T(W.next)}</button>
   </div>
-  <p class="pnote">Parent bar: “Read aloud” uses your device's voice (English works best).</p>`;
+  <p class="pnote">Parent bar: “Read aloud” uses your device's voice (English works best). On a computer, keys 1 to 4 pick an answer and Enter goes to the next question.</p>`;
   app.querySelectorAll('.ch').forEach(b => b.onclick = () => answer(+b.dataset.i, b));
   $('#say').onclick = speak; $('#show').onclick = () => reveal(false); $('#nx').onclick = next;
 }
@@ -399,8 +522,8 @@ function answer(i, btn) {
   const right = String(c.v) === String(q.ans);
   if (right) {
     btn.classList.add('ok'); beep(true);
-    if (round.tries === 0) round.stars++;
-    const fb = $('#fb'); fb.className = 'fb good'; fb.innerHTML = T(pick(W.good)) + (round.tries === 0 ? ' ' + `<span style="width:36px;display:inline-block">${STAR()}</span>` : '');
+    if (round.tries === 0) { round.stars++; round.streak++; } else { round.streak = 0; round.missed.push(q); }
+    const fb = $('#fb'); fb.className = 'fb good'; fb.innerHTML = T(pick(W.good)) + (round.tries === 0 ? ' ' + `<span style="width:36px;display:inline-block">${STAR()}</span>` : '') + (round.streak >= 3 ? `<span class="streak">${round.streak} ${T(W.streak)}</span>` : '');
     finishQ();
   } else {
     btn.classList.add('no'); btn.disabled = true; beep(false); round.tries++;
@@ -411,9 +534,9 @@ function answer(i, btn) {
 }
 function reveal(auto) {
   if (round.done) return;
-  const q = round.q;
+  const q = round.q; round.streak = 0; if (!round.missed.includes(q)) round.missed.push(q);
   app.querySelectorAll('.ch').forEach((b, i) => { const r = String(q.choices[i].v) === String(q.ans); if (r) b.classList.add('ok'); else b.classList.add('dim'); });
-  const fb = $('#fb'); fb.className = 'fb'; fb.innerHTML = `<div>${T(W.answer)}: <b>${q.reveal}</b></div>`;
+  const fb = $('#fb'); fb.className = 'fb'; fb.innerHTML = `<div class="t">${T(W.answer)}<b class="rv">${q.reveal}</b></div>`;
   finishQ();
 }
 function finishQ() {
@@ -421,13 +544,21 @@ function finishQ() {
   app.querySelector('.prog i').style.width = (round.n / round.total * 100) + '%';
 }
 function finish() {
-  S.stars[kid] = (S.stars[kid] || 0) + round.stars; save(); snap();
-  if (round.stars >= 7) { confetti(); beep(true); }
+  round.ended = true;
+  S.stars[kid] = (S.stars[kid] || 0) + round.stars;
+  const bk = kid + ':' + game, pct = Math.round(round.stars / round.total * 10);
+  S.best[bk] = Math.max(S.best[bk] || 0, pct); save(); snap();
+  if (round.stars >= round.total * .7) { confetti(); beep(true); }
+  endScreen();
+}
+function endScreen() {
+  const miss = round.missed.map(q => `<li><div>${T(q.prompt)}</div>${q.big ? `<div class="mbig">${q.big.replace('?', '')}</div>` : ''}<div class="mans">${T(W.answer)} <b class="rv">${q.reveal}</b></div></li>`).join('');
   app.innerHTML = `<section class="end">
     <div class="prompt">${T(W.got)}</div>
     <div class="score">${round.stars} / ${round.total}</div>
     <div class="row">${Array.from({ length: round.total }, (_, i) => STAR(i < round.stars ? '#ffc21a' : '#e6dcc4')).join('')}</div>
-    <div class="prompt" style="color:var(--kid)">${T(round.stars >= 7 ? W.good[0] : W.good[1])}</div>
+    <div class="prompt" style="color:var(--kid)">${T(round.stars >= round.total * .7 ? W.good[0] : W.good[1])}</div>
+    ${miss ? `<h3 class="prompt" style="margin-top:22px">${T(W.review)}</h3><ol class="missed">${miss}</ol>` : `<p class="prompt">${T(W.perfect)}</p>`}
     <div class="parent"><button class="pbtn main" id="again">${T(W.again2)}</button><button class="pbtn" id="other">${T(W.other)}</button></div>
   </section>`;
   $('#again').onclick = () => start(game); $('#other').onclick = () => openKid(kid);
@@ -437,10 +568,17 @@ function finish() {
 function setLang(l) {
   S.lang = l; save(); snap();
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
-  if (round && round.q && !round.done) draw(); else if (round && round.q && round.done) { draw(); round.done = false; reveal(); } else if (kid) openKid(kid); else home();
+  if (round && round.ended) endScreen(); else if (round && round.q && !round.done) draw(); else if (round && round.q && round.done) { draw(); round.done = false; reveal(); } else if (kid) openKid(kid); else home();
 }
 document.querySelectorAll('#langs button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 $('#home').onclick = home;
+const sndLbl = () => $('#snd').textContent = S.sound ? 'Sound on' : 'Sound off';
+sndLbl(); $('#snd').onclick = () => { S.sound = !S.sound; save(); sndLbl(); };
+addEventListener('keydown', e => {
+  if (!round || round.ended || !round.q || e.target.closest?.('input,textarea')) return;
+  if (/^[1-4]$/.test(e.key)) { const b = app.querySelectorAll('.ch')[+e.key - 1]; if (b && !b.disabled) b.click(); }
+  else if (e.key === 'Enter' && round.done) { e.preventDefault(); next(); }
+});
 document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.lang));
 
 function snap() { window.claude?.hot?.snapshot?.(() => ({ lang: S.lang, stars: S.stars })); }
