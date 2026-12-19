@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family learning games</title>
+<meta name="claude:search" content="A colourful learning game a parent plays alongside young children, with questions shown in English, Urdu and Pashto. Children pick their level and play rounds of ten questions on counting, colours, shapes, letters, adding, taking away, times tables, fractions and simple science, earning stars. Big tappable answers, pictures drawn on the page and a parent bar to show answers or read aloud.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1b1530);--card:light-dark(#fffdf6,#2a2245);--ink:light-dark(#2b1a0b,#fbf3e4);--soft:light-dark(#7a5a2e,#c9bde6);--line:light-dark(#f1c22c,#3d3363);--good:#18a957;--bad:#e5484d;--kid:#1f8fd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.ur{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;line-height:2.1;font-size:.9em}
+.ps{font-family:"Noto Naskh Arabic",serif;line-height:1.7;font-size:.95em}
+.t{display:flex;flex-direction:column;align-items:center;gap:0}
+.t.all .ur,.t.all .ps{font-size:.72em;opacity:.85}
+.wrap{max-width:1000px;margin:0 auto;padding:12px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;max-width:1000px;margin:0 auto}
+.home-btn{font-weight:800;font-size:20px;padding:6px 14px;border-radius:14px;background:var(--card);min-height:44px}
+.langs{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:16px}
+.langs button{padding:4px 12px;border-radius:12px;min-height:40px;font-weight:700}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.langs .ur,.langs .ps{font-size:15px;line-height:1.6}
+/* home */
+.hero{position:relative;border-radius:28px;overflow:hidden;background:light-dark(#7fd3ff,#2c2a6b);min-height:300px;display:flex;flex-direction:column;justify-content:flex-start;padding:24px}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{position:relative;margin:0;font-size:clamp(34px,7vw,52px);line-height:1.05;font-weight:800;color:#2b1a0b;text-align:center}
+:root[data-theme=dark] .hero h1{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero h1{color:#fff}}
+.hero h1 .t.all .ur,.hero h1 .t.all .ps{font-size:.5em}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:-56px;position:relative;padding:0 12px}
+.kid{background:var(--card);border-radius:24px;padding:18px;text-align:center;border-bottom:8px solid var(--k);box-shadow:0 6px 0 rgba(0,0,0,.12);transition:transform .15s}
+.kid:hover{transform:translateY(-4px)}
+.kid svg{width:96px;height:96px}
+.kid .nm{font-size:30px;font-weight:800;color:var(--k);line-height:1.1}
+.kid .cl{color:var(--soft);font-weight:700}
+.stars{font-weight:800;margin-top:6px;display:inline-flex;gap:6px;align-items:center;background:light-dark(#fff3c4,#3d3363);padding:2px 12px;border-radius:99px}
+.stars svg{width:22px;height:22px}
+.tip{margin:22px 12px 0;color:var(--soft);font-size:15px;text-align:center}
+/* games list */
+.kidhead{display:flex;align-items:center;gap:14px;margin:6px 0 16px;flex-wrap:wrap}
+.kidhead .nm{font-size:38px;font-weight:800;color:var(--kid);line-height:1}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.game{background:var(--card);border-radius:22px;padding:16px 12px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:21px;line-height:1.2;box-shadow:0 5px 0 var(--kid);transition:transform .12s}
+.game:hover{transform:translateY(-3px)}
+.game .ic{width:70px;height:70px}
+/* play */
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.prog{flex:1;height:16px;background:var(--card);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--kid);border-radius:99px;transition:width .3s}
+.qcard{background:var(--card);border-radius:28px;padding:20px 16px;text-align:center;box-shadow:0 6px 0 var(--kid)}
+.prompt{font-size:clamp(22px,4.5vw,30px);font-weight:800;line-height:1.2}
+.big{font-size:clamp(44px,11vw,80px);font-weight:800;line-height:1.1;margin:6px 0;letter-spacing:.02em}
+.visual{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px auto;max-width:640px}
+.visual svg.sp{width:clamp(44px,10vw,64px);height:clamp(44px,10vw,64px)}
+.visual .plus{font-size:40px;font-weight:800;align-self:center;padding:0 6px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;margin-top:16px}
+.ch{background:var(--card);border-radius:22px;min-height:96px;padding:10px;font-size:clamp(28px,6vw,42px);font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;transition:transform .1s,background .2s}
+.ch:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ch.word{font-size:clamp(20px,4vw,26px);line-height:1.2}
+.ch.letter{font-size:clamp(48px,10vw,72px)}
+.ch.urletter{font-family:"Noto Nastaliq Urdu",serif;font-size:clamp(40px,9vw,60px);line-height:1.9}
+.ch svg{width:clamp(70px,16vw,100px);height:clamp(70px,16vw,100px)}
+.ch.ok{background:var(--good);color:#fff;animation:pop .4s}
+.ch.no{background:var(--bad);color:#fff;animation:shake .4s}
+.ch.dim{opacity:.35}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.fb{min-height:64px;margin-top:14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;text-align:center}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.parent{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.pbtn{background:var(--card);border-radius:16px;padding:8px 18px;min-height:48px;font-weight:700;font-size:17px;border:2px solid var(--line)}
+.pbtn.main{background:var(--kid);color:#fff;border-color:var(--kid);font-size:22px;padding:8px 28px}
+.pnote{font-size:13px;color:var(--soft);text-align:center;margin-top:8px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.fr b{display:block;padding:2px 8px}.fr b:first-child{border-bottom:4px solid currentColor}
+/* end */
+.end{text-align:center;background:var(--card);border-radius:28px;padding:28px 16px;box-shadow:0 6px 0 var(--kid)}
+.end .score{font-size:64px;font-weight:800;color:var(--kid);line-height:1}
+.end .row{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:14px 0}
+.end .row svg{width:40px;height:40px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;top:-20px;width:12px;height:16px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <button class="home-btn" id="home" aria-label="Home">Home</button>
+  <div class="langs" id="langs" role="group" aria-label="Language">
+    <button data-l="en">English</button>
+    <button data-l="ur"><span class="ur">اردو</span></button>
+    <button data-l="ps"><span class="ps">پښتو</span></button>
+    <button data-l="all">All 3</button>
+  </div>
+</header>
+<main class="wrap" id="app">Loading the games…</main>
+<div class="confetti" id="conf"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- state ---------- */
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('kidsgame') || '{}'); } catch (e) {}
+const S = { lang: saved.lang || 'all', stars: saved.stars || { h: 0, u: 0, m: 0 } };
+const save = () => { try { localStorage.setItem('kidsgame', JSON.stringify(S)); } catch (e) {} };
+let kid = null, game = null, round = null;
+
+/* ---------- language ---------- */
+const LI = { en: 0, ur: 1, ps: 2 };
+function T(tri) {
+  if (typeof tri === 'string') return tri;
+  if (S.lang === 'all') return `<span class="t all"><span class="en">${tri[0]}</span><span class="ur" dir="rtl">${tri[1]}</span><span class="ps" dir="rtl">${tri[2]}</span></span>`;
+  const i = LI[S.lang];
+  return `<span class="t"><span class="${S.lang}" ${i ? 'dir="rtl"' : ''}>${tri[i]}</span></span>`;
+}
+
+/* ---------- pictures ---------- */
+const STAR = c => `<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="${c || '#ffc21a'}" stroke="#b07800" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const SPR = {
+  apple: `<path d="M20 13c-6-4-15-1-15 9 0 9 7 15 11 15 2 0 3-1 4-1s2 1 4 1c4 0 11-6 11-15 0-10-9-13-15-9z" fill="#e63946"/><path d="M20 13c0-4 1-7 4-9" stroke="#6b3e1f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M22 8c3-4 8-4 10-2-3 3-7 4-10 2z" fill="#3fa34d"/><ellipse cx="13" cy="20" rx="2.5" ry="4" fill="#fff" opacity=".5"/>`,
+  flower: `<path d="M20 22v16" stroke="#3fa34d" stroke-width="3"/><path d="M20 32c-4-4-9-3-9-3s3 6 9 4" fill="#3fa34d"/>` + [0, 72, 144, 216, 288].map(a => `<circle cx="20" cy="9" r="6" fill="#ff6fa8" transform="rotate(${a} 20 16)"/>`).join('') + `<circle cx="20" cy="16" r="5" fill="#ffc21a"/>`,
+  star: `<path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffc21a" stroke="#d99500" stroke-width="1.5"/>`,
+  fish: `<path d="M6 20c6-9 20-9 26 0-6 9-20 9-26 0z" fill="#2fa6e0"/><path d="M30 20l8-7v14z" fill="#1d7fb3"/><circle cx="13" cy="18" r="2" fill="#123"/><path d="M18 14c2 3 2 9 0 12" stroke="#1d7fb3" stroke-width="1.5" fill="none"/>`,
+  balloon: `<ellipse cx="20" cy="15" rx="11" ry="13" fill="#8b5cf6"/><path d="M18 28h4l-2 3z" fill="#8b5cf6"/><path d="M20 31c-3 3 3 5 0 8" stroke="#555" fill="none"/><ellipse cx="15" cy="10" rx="2.5" ry="4" fill="#fff" opacity=".5"/>`,
+};
+const sp = k => `<svg class="sp" viewBox="0 0 40 40">${SPR[k]}</svg>`;
+const SHAPE = {
+  circle: c => `<circle cx="50" cy="50" r="40" fill="${c}"/>`,
+  square: c => `<rect x="12" y="12" width="76" height="76" rx="4" fill="${c}"/>`,
+  triangle: c => `<path d="M50 10L92 88H8z" fill="${c}"/>`,
+  rectangle: c => `<rect x="4" y="25" width="92" height="50" rx="4" fill="${c}"/>`,
+  star: c => `<path d="M50 6l12 28 30 2-23 19 8 30-27-16-27 16 8-30L8 36l30-2z" fill="${c}"/>`,
+  heart: c => `<path d="M50 88C20 66 6 50 6 32 6 18 17 10 28 10c10 0 17 6 22 14 5-8 12-14 22-14 11 0 22 8 22 22 0 18-14 34-44 56z" fill="${c}"/>`,
+};
+const shp = (k, c) => `<svg viewBox="0 0 100 100">${SHAPE[k](c)}</svg>`;
+
+/* ---------- words ---------- */
+const OBJ = {
+  apple: ['apples', 'سیب', 'مڼې'], flower: ['flowers', 'پھول', 'ګلونه'], star: ['stars', 'ستارے', 'ستوري'],
+  fish: ['fish', 'مچھلیاں', 'کبان'], balloon: ['balloons', 'غبارے', 'غبارې'],
+};
+const COLOURS = [
+  ['#e5484d', 'red', 'لال', 'سور'], ['#1f6fe0', 'blue', 'نیلا', 'نیلي'], ['#ffcf1a', 'yellow', 'پیلا', 'ژیړ'],
+  ['#22a84a', 'green', 'سبز', 'شین'], ['#ff8a1f', 'orange', 'نارنجی', 'نارنجي'], ['#1c1c1c', 'black', 'کالا', 'تور'],
+  ['#ff7eb6', 'pink', 'گلابی', 'ګلابي'], ['#8a5a2b', 'brown', 'بھورا', 'نسواري'], ['#ffffff', 'white', 'سفید', 'سپین'],
+];
+const SHAPES = [['circle', 'circle', 'دائرہ', 'دایره'], ['square', 'square', 'مربع', 'مربع'], ['triangle', 'triangle', 'تکون', 'مثلث'],
+  ['rectangle', 'rectangle', 'مستطیل', 'مستطیل'], ['star', 'star', 'ستارہ', 'ستوری'], ['heart', 'heart', 'دل', 'زړه']];
+const URL_ = [['ا','الف'],['ب','بے'],['پ','پے'],['ت','تے'],['ٹ','ٹے'],['ث','ثے'],['ج','جیم'],['چ','چے'],['ح','بڑی حے'],['خ','خے'],['د','دال'],['ڈ','ڈال'],['ذ','ذال'],['ر','رے'],['ڑ','ڑے'],['ز','زے'],['س','سین'],['ش','شین'],['ص','صاد'],['ض','ضاد'],['ط','طوئے'],['ظ','ظوئے'],['ع','عین'],['غ','غین'],['ف','فے'],['ق','قاف'],['ک','کاف'],['گ','گاف'],['ل','لام'],['م','میم'],['ن','نون'],['و','واؤ'],['ہ','ہے'],['ی','چھوٹی یے'],['ے','بڑی یے']];
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+const W = {
+  good: [['Shabash!', 'شاباش!', 'شاباش!'], ['Well done!', 'بہت خوب!', 'ډېر ښه!'], ['Super!', 'زبردست!', 'زبردست!']],
+  again: ['Try again', 'دوبارہ کوشش کرو', 'بیا کوشش وکه'],
+  answer: ['The answer is', 'جواب ہے', 'ځواب دی'],
+  next: ['Next', 'اگلا', 'بل'],
+  show: ['Show answer', 'جواب دکھاؤ', 'ځواب وښایه'],
+  again2: ['Play again', 'دوبارہ کھیلو', 'بیا لوبه وکه'],
+  other: ['Other games', 'دوسرے کھیل', 'نورې لوبې'],
+  got: ['Stars this round', 'اس باری کے ستارے', 'د دې ځل ستوري'],
+  title: ['Learning Games', 'سیکھنے کے کھیل', 'د زده کړې لوبې'],
+  pick: ['Who is playing?', 'کون کھیل رہا ہے؟', 'څوک لوبه کوي؟'],
+  choose: ['Choose a game', 'کھیل چنو', 'لوبه وټاکه'],
+  add: ['Add the numbers.', 'جمع کرو۔', 'جمع که.'],
+  sub: ['Take away.', 'تفریق کرو۔', 'کم که.'],
+  mul: ['Multiply.', 'ضرب کرو۔', 'ضرب که.'],
+  div: ['Divide.', 'تقسیم کرو۔', 'تقسیم که.'],
+  bigger: ['Which number is bigger?', 'کون سا عدد بڑا ہے؟', 'کوم عدد غټ دی؟'],
+  smaller: ['Which number is smaller?', 'کون سا عدد چھوٹا ہے؟', 'کوم عدد وړکوټی دی؟'],
+  what: ['What number is this?', 'یہ کون سا عدد ہے؟', 'دا کوم عدد دی؟'],
+  frac: ['What part is coloured?', 'کتنا حصہ رنگین ہے؟', 'څومره برخه رنګینه ده؟'],
+};
+
+/* ---------- science banks: [question, correct, wrong, wrong] ---------- */
+const SCI2 = [
+  [['Which one is a living thing?', 'جاندار کون سا ہے؟', 'ژوندی شی کوم یو دی؟'], ['cat', 'بلی', 'پیشو'], ['stone', 'پتھر', 'ډبره'], ['chair', 'کرسی', 'چوکۍ']],
+  [['Which one is a non-living thing?', 'بے جان چیز کون سا ہے؟', 'بې ساه شی کوم یو دی؟'], ['book', 'کتاب', 'کتاب'], ['tree', 'درخت', 'ونه'], ['bird', 'چڑیا', 'مرغۍ']],
+  [['Which part of a plant makes food?', 'پودے کا کون سا حصہ خوراک بناتا ہے؟', 'د بوټي کومه برخه خوراک جوړوي؟'], ['leaves', 'پتے', 'پاڼې'], ['roots', 'جڑیں', 'ریښې'], ['flowers', 'پھول', 'ګلونه']],
+  [['Which part of a plant takes water from the soil?', 'پودے کا کون سا حصہ مٹی سے پانی لیتا ہے؟', 'د بوټي کومه برخه له خاورې اوبه اخلي؟'], ['roots', 'جڑیں', 'ریښې'], ['leaves', 'پتے', 'پاڼې'], ['flowers', 'پھول', 'ګلونه']],
+  [['What do we see with?', 'ہم کس سے دیکھتے ہیں؟', 'مونږ په څه ګورو؟'], ['eyes', 'آنکھیں', 'سترګې'], ['ears', 'کان', 'غوږونه'], ['nose', 'ناک', 'پوزه']],
+  [['What do we hear with?', 'ہم کس سے سنتے ہیں؟', 'مونږ په څه اورو؟'], ['ears', 'کان', 'غوږونه'], ['eyes', 'آنکھیں', 'سترګې'], ['hands', 'ہاتھ', 'لاسونه']],
+  [['Where does a fish live?', 'مچھلی کہاں رہتی ہے؟', 'کب چېرته اوسي؟'], ['in water', 'پانی میں', 'په اوبو کې'], ['in a tree', 'درخت پر', 'په ونه'], ['in sand', 'ریت میں', 'په شګو کې']],
+  [['Which animal gives us milk?', 'کون سا جانور ہمیں دودھ دیتا ہے؟', 'کوم څاروی مونږ ته شیدې راکوي؟'], ['cow', 'گائے', 'غوا'], ['hen', 'مرغی', 'چرګه'], ['fish', 'مچھلی', 'کب']],
+  [['Which animal gives us eggs?', 'کون سا جانور ہمیں انڈے دیتا ہے؟', 'کوم څاروی مونږ ته هګۍ راکوي؟'], ['hen', 'مرغی', 'چرګه'], ['cow', 'گائے', 'غوا'], ['goat', 'بکری', 'وزه']],
+  [['When ice gets warm, it becomes…', 'برف گرم ہو تو کیا بن جاتی ہے؟', 'یخ چې ګرم شي، په څه بدلېږي؟'], ['water', 'پانی', 'اوبه'], ['stone', 'پتھر', 'ډبره'], ['sand', 'ریت', 'شګه']],
+  [['What does the sun give us?', 'سورج ہمیں کیا دیتا ہے؟', 'لمر مونږ ته څه راکوي؟'], ['light and heat', 'روشنی اور گرمی', 'رڼا او ګرمي'], ['rain', 'بارش', 'باران'], ['snow', 'برف', 'واوره']],
+  [['How many legs does a hen have?', 'مرغی کی کتنی ٹانگیں ہیں؟', 'د چرګې څو پښې دي؟'], ['2', '2', '2'], ['4', '4', '4'], ['6', '6', '6']],
+  [['How many legs does a cow have?', 'گائے کی کتنی ٹانگیں ہیں؟', 'د غوا څو پښې دي؟'], ['4', '4', '4'], ['2', '2', '2'], ['6', '6', '6']],
+  [['What is good for strong teeth and bones?', 'مضبوط دانتوں اور ہڈیوں کے لیے کیا اچھا ہے؟', 'د کلکو غاښونو او هډوکو لپاره څه ښه دي؟'], ['milk', 'دودھ', 'شیدې'], ['sweets', 'مٹھائی', 'خواږه'], ['chips', 'چپس', 'چپس']],
+  [['What do we see in the sky at night?', 'رات کو آسمان میں کیا نظر آتا ہے؟', 'د شپې په اسمان کې څه ښکاري؟'], ['the moon', 'چاند', 'سپوږمۍ'], ['the sun', 'سورج', 'لمر']],
+];
+const SCI4 = [
+  [['Plants make their food with the help of…', 'پودے اپنی خوراک کس کی مدد سے بناتے ہیں؟', 'بوټي خپل خوراک د څه په مرسته جوړوي؟'], ['sunlight', 'سورج کی روشنی', 'د لمر رڼا'], ['moonlight', 'چاند کی روشنی', 'د سپوږمۍ رڼا'], ['darkness', 'اندھیرا', 'تیاره']],
+  [['Water turning into vapour is called…', 'پانی کا بخارات بننا کیا کہلاتا ہے؟', 'د اوبو بړاس کېدو ته څه وايي؟'], ['evaporation', 'تبخیر', 'تبخیر'], ['condensation', 'تکثیف', 'تکثیف'], ['melting', 'پگھلنا', 'ویلې کېدل']],
+  [['Vapour turning into water drops is called…', 'بخارات کا پانی کے قطرے بننا کیا کہلاتا ہے؟', 'د بړاس د اوبو څاڅکي کېدو ته څه وايي؟'], ['condensation', 'تکثیف', 'تکثیف'], ['evaporation', 'تبخیر', 'تبخیر'], ['melting', 'پگھلنا', 'ویلې کېدل']],
+  [['Which one is a gas?', 'ان میں گیس کون سی ہے؟', 'په دې کې ګاز کوم یو دی؟'], ['air', 'ہوا', 'هوا'], ['stone', 'پتھر', 'ډبره'], ['milk', 'دودھ', 'شیدې']],
+  [['Which one is a liquid?', 'ان میں مائع کون سا ہے؟', 'په دې کې مایع کوم یو دی؟'], ['oil', 'تیل', 'تېل'], ['wood', 'لکڑی', 'لرګی'], ['air', 'ہوا', 'هوا']],
+  [['Which one is a solid?', 'ان میں ٹھوس کون سا ہے؟', 'په دې کې جامد کوم یو دی؟'], ['ice', 'برف', 'یخ'], ['water', 'پانی', 'اوبه'], ['steam', 'بھاپ', 'بړاس']],
+  [['What does a magnet pull?', 'مقناطیس کس چیز کو کھینچتا ہے؟', 'مقناطیس کوم شی راکاږي؟'], ['an iron pin', 'لوہے کی سوئی', 'د اوسپنې ستن'], ['a plastic spoon', 'پلاسٹک کا چمچ', 'د پلاستیک کاچوغه'], ['paper', 'کاغذ', 'کاغذ']],
+  [['Two north poles of magnets…', 'مقناطیس کے دو شمالی قطب آپس میں کیا کرتے ہیں؟', 'د مقناطیس دوه شمالي قطبونه یو بل سره څه کوي؟'], ['push away', 'دور دھکیلتے ہیں', 'یو بل لرې ټېلوي'], ['pull together', 'کھینچتے ہیں', 'یو بل راکاږي']],
+  [['The Earth goes once around the Sun in…', 'زمین سورج کے گرد کتنے عرصے میں ایک چکر لگاتی ہے؟', 'ځمکه د لمر چاپېره په څومره وخت کې یو چکر پوره کوي؟'], ['1 year', 'ایک سال', 'یو کال'], ['1 day', 'ایک دن', 'یوه ورځ'], ['1 month', 'ایک مہینہ', 'یوه میاشت']],
+  [['Why do we have day and night?', 'دن اور رات کیوں ہوتے ہیں؟', 'ورځ او شپه ولې کېږي؟'], ['the Earth spins', 'زمین گھومتی ہے', 'ځمکه ګرځي'], ['the Sun goes out', 'سورج بجھ جاتا ہے', 'لمر مړ شي'], ['clouds hide the Sun', 'بادل سورج کو چھپا لیتے ہیں', 'ورېځې لمر پټوي']],
+  [['In a food chain, grass is a…', 'غذائی زنجیر میں گھاس کیا ہے؟', 'د خوراک په ځنځیر کې واښه څه دي؟'], ['producer', 'پیدا کنندہ', 'تولیدوونکی'], ['consumer', 'صارف', 'مصرفوونکی']],
+  [['Which animal eats grass?', 'گھاس کون کھاتا ہے؟', 'واښه څوک خوري؟'], ['goat', 'بکری', 'وزه'], ['lion', 'شیر', 'زمری'], ['hawk', 'باز', 'باز']],
+  [['Where is food broken down after we swallow it?', 'نگلنے کے بعد خوراک کہاں ہضم ہوتی ہے؟', 'تېرولو نه وروسته خوراک چېرته هضمېږي؟'], ['stomach', 'معدہ', 'معده'], ['lungs', 'پھیپھڑے', 'سږي'], ['heart', 'دل', 'زړه']],
+  [['What do we breathe with?', 'ہم کس سے سانس لیتے ہیں؟', 'مونږ په څه ساه اخلو؟'], ['lungs', 'پھیپھڑے', 'سږي'], ['stomach', 'معدہ', 'معده'], ['bones', 'ہڈیاں', 'هډوکي']],
+  [['What pumps blood around the body?', 'خون کو جسم میں کون پمپ کرتا ہے؟', 'وینه په بدن کې څوک چلوي؟'], ['heart', 'دل', 'زړه'], ['stomach', 'معدہ', 'معده'], ['lungs', 'پھیپھڑے', 'سږي']],
+  [['Which planet do we live on?', 'ہم کس سیارے پر رہتے ہیں؟', 'مونږ په کومه سیاره اوسو؟'], ['Earth', 'زمین', 'ځمکه'], ['Mars', 'مریخ', 'مریخ'], ['the Moon', 'چاند', 'سپوږمۍ']],
+  [['What does a seed need to sprout?', 'بیج کو اگنے کے لیے کیا چاہیے؟', 'تخم ته د راټوکېدو لپاره څه پکار دي؟'], ['water', 'پانی', 'اوبه'], ['salt', 'نمک', 'مالګه'], ['oil', 'تیل', 'تېل']],
+];
+
+/* ---------- question makers ---------- */
+function numChoices(ans, spread, min = 0) {
+  const s = new Set([ans]); let guard = 0;
+  while (s.size < 4 && guard++ < 200) { const d = rnd(-spread, spread); if (d && ans + d >= min) s.add(ans + d); }
+  return shuffle([...s]).map(n => ({ html: String(n), v: n }));
+}
+const sciQ = bank => () => {
+  const [q, ...ans] = pick(bank);
+  const opts = shuffle(ans.map((a, i) => ({ tri: a, v: i })));
+  return { prompt: q, choices: opts.map(o => ({ html: T(o.tri), v: o.v, word: 1 })), ans: 0, reveal: T(ans[0]) };
+};
+const arith = (op, lo, hi) => () => {
+  let a, b, c, p;
+  if (op === '+') { a = rnd(...lo); b = rnd(...hi); c = a + b; p = W.add; }
+  if (op === '-') { a = rnd(...lo); b = rnd(1, Math.min(a, hi[1])); c = a - b; p = W.sub; }
+  if (op === '×') { a = rnd(...lo); b = rnd(...hi); c = a * b; p = W.mul; }
+  if (op === '÷') { b = rnd(...lo); c = rnd(...hi); a = b * c; p = W.div; }
+  const sym = op === '-' ? '−' : op;
+  let vis = '';
+  if (op === '+' && c <= 10) { const k = pick(Object.keys(SPR)); vis = sp(k).repeat(a) + '<span class="plus">+</span>' + sp(k).repeat(b); }
+  if (op === '-' && a <= 10) { const k = pick(Object.keys(SPR)); vis = sp(k).repeat(c) + `<span style="opacity:.3;display:contents">${sp(k).repeat(b).replaceAll('class="sp"', 'class="sp" style="opacity:.25"')}</span>`; }
+  const spread = Math.max(3, Math.round(c * 0.15));
+  return { prompt: p, big: `${a} ${sym} ${b} = ?`, vis, choices: numChoices(c, op === '×' || op === '÷' ? Math.max(3, Math.min(spread, b)) : spread), ans: c, reveal: `${a} ${sym} ${b} = ${c}` };
+};
+
+const GAMES = {
+  count: { t: ['Count', 'گنو', 'وشمېره'], ic: () => sp('apple'), gen() {
+    const k = pick(Object.keys(OBJ)), n = rnd(1, 10), o = OBJ[k];
+    return { prompt: [`How many ${o[0]}?`, `کتنے ${o[1]} ہیں؟`, `څو ${o[2]} دي؟`], vis: sp(k).repeat(n), choices: numChoices(n, 2, 1), ans: n, reveal: String(n) };
+  } },
+  colour: { t: ['Colours', 'رنگ', 'رنګونه'], ic: () => `<svg viewBox="0 0 40 40"><circle cx="13" cy="14" r="9" fill="#e5484d"/><circle cx="27" cy="14" r="9" fill="#ffcf1a"/><circle cx="20" cy="27" r="9" fill="#1f6fe0"/></svg>`, gen() {
+    const opts = shuffle(COLOURS).slice(0, 4), c = opts[0];
+    return { prompt: [`Find ${c[1]}.`, `${c[2]} رنگ ڈھونڈو۔`, `${c[3]} رنګ پیدا که.`], choices: shuffle(opts).map(o => ({ html: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="${o[0]}" stroke="#0003" stroke-width="3"/></svg>`, v: o[1] })), ans: c[1], reveal: T(c.slice(1)) };
+  } },
+  shape: { t: ['Shapes', 'شکلیں', 'شکلونه'], ic: () => `<svg viewBox="0 0 40 40"><path d="M10 4l9 15H1z" fill="#ff8a1f"/><rect x="22" y="5" width="14" height="14" fill="#1f6fe0"/><circle cx="20" cy="30" r="8" fill="#e84a7f"/></svg>`, gen() {
+    const opts = shuffle(SHAPES).slice(0, 4), s = opts[0], cols = shuffle(['#e84a7f', '#1f8fd6', '#ff8a1f', '#22a84a', '#8b5cf6']);
+    return { prompt: [`Find the ${s[1]}.`, `${s[2]} ڈھونڈو۔`, `${s[3]} پیدا که.`], choices: shuffle(opts).map((o, i) => ({ html: shp(o[0], cols[i]), v: o[0] })), ans: s[0], reveal: T(s.slice(1)) };
+  } },
+  abc: { t: ['A B C', 'A B C', 'A B C'], ic: () => `<svg viewBox="0 0 40 40"><text x="20" y="30" text-anchor="middle" font-size="26" font-weight="800" fill="#e84a7f" font-family="Baloo 2,sans-serif">Ab</text></svg>`, gen() {
+    const opts = shuffle(ABC).slice(0, 4), L = opts[0], small = Math.random() < .4;
+    const show = x => small ? x.toLowerCase() : x;
+    return { prompt: [`Find the letter ${L}${small ? ' (small ' + L.toLowerCase() + ')' : ''}.`, `حرف ${L} ڈھونڈو۔`, `توری ${L} پیدا که.`], big: small ? `${L} ${L.toLowerCase()}` : '', choices: shuffle(opts).map(o => ({ html: show(o), v: o, cls: 'letter' })), ans: L, reveal: show(L) };
+  } },
+  alif: { t: ['Alif bay', 'الف بے', 'الف بې'], ic: () => `<svg viewBox="0 0 40 40"><text x="20" y="28" text-anchor="middle" font-size="22" fill="#e84a7f" font-family="Noto Nastaliq Urdu,serif">ا ب</text></svg>`, gen() {
+    const i = rnd(0, URL_.length - 1), near = URL_.slice(Math.max(0, i - 3), i + 4).filter(x => x !== URL_[i]);
+    const opts = [URL_[i], ...shuffle(near).slice(0, 3)], [ch, nm] = URL_[i];
+    return { prompt: [`Find the letter “${nm}” <span class="ur">(${ch})</span>.`, `حرف ${nm} ڈھونڈو۔`, `توری ${nm} پیدا که.`], choices: shuffle(opts).map(o => ({ html: o[0], v: o[0], cls: 'urletter' })), ans: ch, reveal: `<span class="ur">${ch} — ${nm}</span>` };
+  } },
+  add: { t: ['Adding', 'جمع', 'جمع'], ic: () => `<svg viewBox="0 0 40 40"><path d="M20 6v28M6 20h28" stroke="#1f8fd6" stroke-width="7" stroke-linecap="round"/></svg>`, gen: () => (Math.random() < .5 ? arith('+', [1, 9], [1, 9]) : arith('+', [10, 79], [1, 20]))() },
+  sub: { t: ['Taking away', 'تفریق', 'کم کول'], ic: () => `<svg viewBox="0 0 40 40"><path d="M6 20h28" stroke="#1f8fd6" stroke-width="7" stroke-linecap="round"/></svg>`, gen: () => (Math.random() < .5 ? arith('-', [3, 10], [1, 9]) : arith('-', [11, 99], [1, 19]))() },
+  bigger: { t: ['Bigger or smaller', 'بڑا یا چھوٹا', 'غټ که وړکوټی'], ic: () => `<svg viewBox="0 0 40 40"><circle cx="14" cy="22" r="12" fill="#1f8fd6"/><circle cx="32" cy="27" r="6" fill="#ff8a1f"/></svg>`, gen() {
+    let a = rnd(10, 99), b = rnd(10, 99); if (Math.random() < .4) b = Number(String(a).split('').reverse().join('')) || b; if (a === b) b = a < 99 ? a + 1 : a - 1;
+    const big = Math.random() < .6, c = big ? Math.max(a, b) : Math.min(a, b);
+    return { prompt: big ? W.bigger : W.smaller, choices: [a, b].map(n => ({ html: String(n), v: n })), ans: c, reveal: String(c) };
+  } },
+  tens: { t: ['Build the number', 'عدد بناؤ', 'عدد جوړ که'], ic: () => `<svg viewBox="0 0 40 40">${[4, 12].map(x => `<rect x="${x}" y="4" width="6" height="32" fill="#1f8fd6"/>`).join('')}<rect x="22" y="28" width="7" height="7" fill="#ff8a1f"/><rect x="31" y="28" width="7" height="7" fill="#ff8a1f"/></svg>`, gen() {
+    const t = rnd(1, 9), o = rnd(0, 9), n = t * 10 + o;
+    const rod = `<svg class="sp" viewBox="0 0 12 80" style="width:22px;height:110px">${Array.from({ length: 10 }, (_, i) => `<rect x="1" y="${i * 8 + 0.5}" width="10" height="7" fill="#1f8fd6" stroke="#0d5b8c"/>`).join('')}</svg>`;
+    const one = `<svg class="sp" viewBox="0 0 12 12" style="width:22px;height:22px;align-self:flex-end"><rect x="1" y="1" width="10" height="10" fill="#ff8a1f" stroke="#b35a00"/></svg>`;
+    const ch = shuffle([...new Set([n, o * 10 + t, n + 10 <= 99 ? n + 10 : n - 10, n + 1 <= 99 ? n + 1 : n - 2])].filter(x => x > 0)).slice(0, 4);
+    if (!ch.includes(n)) ch[0] = n;
+    return { prompt: W.what, vis: rod.repeat(t) + '<span style="width:14px"></span>' + one.repeat(o), choices: shuffle(ch).map(x => ({ html: String(x), v: x })), ans: n, reveal: `${t * 10} + ${o} = ${n}` };
+  } },
+  tab2: { t: ['Tables 2, 5, 10', 'پہاڑے 2، 5، 10', 'د ضرب جدول 2، 5، 10'], ic: () => `<svg viewBox="0 0 40 40"><path d="M9 9l22 22M31 9L9 31" stroke="#1f8fd6" stroke-width="7" stroke-linecap="round"/></svg>`, gen: () => { const q = arith('×', [1, 10], [2, 2])(); return q; } },
+  sci2: { t: ['Science quiz', 'سائنس سوال', 'د ساینس پوښتنې'], ic: () => `<svg viewBox="0 0 40 40"><path d="M20 36V18" stroke="#3fa34d" stroke-width="3"/><path d="M20 22C10 22 6 14 6 8c8 0 14 4 14 14zM20 18c0-8 6-12 14-12 0 6-4 12-14 12z" fill="#3fa34d"/></svg>`, gen: sciQ(SCI2) },
+  times: { t: ['Times tables', 'پہاڑے', 'د ضرب جدول'], ic: () => `<svg viewBox="0 0 40 40"><path d="M9 9l22 22M31 9L9 31" stroke="#f07c1b" stroke-width="7" stroke-linecap="round"/></svg>`, gen: arith('×', [2, 12], [2, 12]) },
+  div: { t: ['Dividing', 'تقسیم', 'تقسیم'], ic: () => `<svg viewBox="0 0 40 40"><path d="M6 20h28" stroke="#f07c1b" stroke-width="6" stroke-linecap="round"/><circle cx="20" cy="9" r="4" fill="#f07c1b"/><circle cx="20" cy="31" r="4" fill="#f07c1b"/></svg>`, gen: arith('÷', [2, 12], [2, 12]) },
+  big: { t: ['Big sums', 'بڑی جمع تفریق', 'غټ جمع او کمول'], ic: () => `<svg viewBox="0 0 40 40"><text x="20" y="27" text-anchor="middle" font-size="16" font-weight="800" fill="#f07c1b" font-family="Baloo 2,sans-serif">345</text></svg>`, gen: () => (Math.random() < .5 ? arith('+', [100, 899], [100, 899]) : arith('-', [300, 999], [100, 299]))() },
+  frac: { t: ['Fractions', 'کسور', 'کسرونه'], ic: () => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fde2c4"/><path d="M20 20V4a16 16 0 0 1 16 16z" fill="#f07c1b"/></svg>`, gen() {
+    const n = rnd(2, 8), k = rnd(1, n - 1), f = (a, b) => `<span class="fr"><b>${a}</b><b>${b}</b></span>`;
+    const bar = `<svg viewBox="0 0 ${n * 40} 60" style="width:min(100%,${n * 70}px);height:auto">${Array.from({ length: n }, (_, i) => `<rect x="${i * 40 + 2}" y="2" width="36" height="56" rx="4" fill="${i < k ? '#f07c1b' : 'none'}" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`;
+    const s = new Set([`${k}/${n}`]); const alt = [[n - k, n], [k, n + 1], [k + 1, n], [k, n - 1], [n, k]];
+    for (const [a, b] of shuffle(alt)) if (s.size < 4 && a > 0 && b > 1 && a !== b) s.add(`${a}/${b}`);
+    return { prompt: W.frac, vis: bar, choices: shuffle([...s]).map(x => { const [a, b] = x.split('/'); return { html: f(a, b), v: x }; }), ans: `${k}/${n}`, reveal: f(k, n) };
+  } },
+  round: { t: ['Rounding', 'قریب ترین عدد', 'پوره کول'], ic: () => `<svg viewBox="0 0 40 40"><path d="M6 28h28" stroke="#f07c1b" stroke-width="3"/><path d="M10 28c4-16 16-16 20 0" stroke="#f07c1b" stroke-width="3" fill="none"/><circle cx="30" cy="28" r="4" fill="#f07c1b"/></svg>`, gen() {
+    const to = Math.random() < .55 ? 10 : 100, n = to === 10 ? rnd(11, 989) : rnd(101, 9899); if (n % to === 0) return this.gen();
+    const c = Math.round(n / to) * to, lo = Math.floor(n / to) * to;
+    const ch = shuffle([...new Set([c, lo === c ? lo + to : lo, c + to, Math.max(to, c - to)])]).slice(0, 4); if (!ch.includes(c)) ch[0] = c;
+    return { prompt: [`Round ${n} to the nearest ${to}.`, `${n} کو قریب ترین ${to} تک پورا کرو۔`, `${n} نږدې ${to} ته پوره که.`], big: String(n), choices: shuffle(ch).map(x => ({ html: String(x), v: x })), ans: c, reveal: `${n} → ${c}` };
+  } },
+  sci4: { t: ['Science quiz', 'سائنس سوال', 'د ساینس پوښتنې'], ic: () => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="#f07c1b"/><ellipse cx="20" cy="20" rx="17" ry="6" fill="none" stroke="#7a4bd0" stroke-width="2.5" transform="rotate(-20 20 20)"/></svg>`, gen: sciQ(SCI4) },
+};
+// tables of 2, 5 and 10
+GAMES.tab2.gen = () => { const t = pick([2, 5, 10]), b = rnd(1, 10); return { prompt: W.mul, big: `${t} × ${b} = ?`, choices: numChoices(t * b, t === 2 ? 4 : t, 0), ans: t * b, reveal: `${t} × ${b} = ${t * b}` }; };
+
+const KIDS = {
+  h: { name: ['Habeeba', 'حبیبہ', 'حبیبه'], cls: ['Pre-school', 'پری اسکول', 'وړکتون'], color: '#e84a7f', games: ['count', 'colour', 'shape', 'abc', 'alif'], pic: SHAPE.heart('#e84a7f') },
+  u: { name: ['Umar', 'عمر', 'عمر'], cls: ['Class 2', 'دوسری جماعت', 'دویم ټولګی'], color: '#1f8fd6', games: ['add', 'sub', 'bigger', 'tens', 'tab2', 'sci2'], pic: `<path d="M50 8l14 30h-28z" fill="#1f8fd6"/><rect x="36" y="38" width="28" height="40" rx="6" fill="#1f8fd6"/><circle cx="50" cy="52" r="7" fill="#fff"/><path d="M36 64l-12 18h12zM64 64l12 18H64z" fill="#ff8a1f"/><path d="M44 80h12l-6 14z" fill="#ffc21a"/>` },
+  m: { name: ['Maleeha', 'ملیحہ', 'ملیحه'], cls: ['Class 4', 'چوتھی جماعت', 'څلورم ټولګی'], color: '#f07c1b', games: ['times', 'div', 'big', 'frac', 'round', 'sci4'], pic: `<circle cx="50" cy="50" r="24" fill="#f07c1b"/><ellipse cx="50" cy="50" rx="44" ry="14" fill="none" stroke="#7a4bd0" stroke-width="6" transform="rotate(-20 50 50)"/><circle cx="80" cy="20" r="5" fill="#ffc21a"/>` },
+};
+
+/* ---------- sound + speech ---------- */
+let ac;
+function beep(ok) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = ok ? [523, 659, 784] : [220, 180];
+    notes.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = ok ? 'triangle' : 'sawtooth'; o.frequency.value = f; g.gain.setValueAtTime(.0001, ac.currentTime + i * .11); g.gain.exponentialRampToValueAtTime(.18, ac.currentTime + i * .11 + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + i * .11 + .2); o.connect(g).connect(ac.destination); o.start(ac.currentTime + i * .11); o.stop(ac.currentTime + i * .11 + .22); });
+  } catch (e) {}
+}
+function speak() {
+  try {
+    const q = round.q, l = S.lang === 'all' ? 'en' : S.lang, txt = q.prompt[LI[l]].replace(/<[^>]+>/g, '') + (q.big ? '. ' + q.big.replace('?', '').replace('×', ' times ').replace('÷', ' divided by ').replace('−', ' minus ').replace('=', ' equals ') : '');
+    const u = new SpeechSynthesisUtterance(txt); u.lang = { en: 'en-GB', ur: 'ur-PK', ps: 'ps-AF' }[l]; u.rate = .85;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function confetti() {
+  const box = $('#conf'), cols = ['#e84a7f', '#1f8fd6', '#f07c1b', '#ffc21a', '#22a84a'];
+  box.innerHTML = Array.from({ length: 60 }, () => `<i style="left:${rnd(0, 100)}%;background:${pick(cols)};animation-delay:${Math.random() * .6}s"></i>`).join('');
+  setTimeout(() => box.innerHTML = '', 2600);
+}
+
+/* ---------- screens ---------- */
+function home() {
+  kid = game = round = null; document.documentElement.style.setProperty('--kid', '#1f8fd6');
+  app.innerHTML = `<section class="hero">
+    <svg class="scene" viewBox="0 0 800 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="690" cy="70" r="44" fill="#ffd84d"/><circle cx="690" cy="70" r="60" fill="#ffd84d" opacity=".3"/>
+      <g fill="#fff" opacity=".9"><ellipse cx="140" cy="80" rx="60" ry="20"/><ellipse cx="180" cy="66" rx="36" ry="22"/><ellipse cx="520" cy="56" rx="50" ry="16"/></g>
+      <path d="M0 250C120 200 240 210 360 240S620 200 800 230V320H0z" fill="#6cc04a"/><path d="M0 280C160 250 320 270 480 280S700 250 800 270V320H0z" fill="#3fa34d"/>
+      <g stroke="#555" stroke-width="1.5" fill="none"><path d="M120 150C150 220 170 250 190 290"/><path d="M400 120C390 190 410 240 420 300"/><path d="M640 160C620 220 600 250 590 300"/></g>
+      <path d="M120 110l26 40-26 40-26-40z" fill="#e84a7f"/><path d="M400 80l26 40-26 40-26-40z" fill="#1f8fd6"/><path d="M640 120l26 40-26 40-26-40z" fill="#f07c1b"/>
+    </svg>
+    <h1>${T(W.title)}</h1>
+  </section>
+  <div class="kids">${Object.entries(KIDS).map(([id, k]) => `<button class="kid" data-k="${id}" style="--k:${k.color}">
+    <svg viewBox="0 0 100 100">${k.pic}</svg><div class="nm">${T(k.name)}</div><div class="cl">${T(k.cls)}</div>
+    <div class="stars">${STAR()} ${S.stars[id] || 0}</div></button>`).join('')}</div>
+  <p class="tip">Tip for the parent: sit with your child, read the question out loud, and let them tap the answer. Use “All 3” to talk about the same idea in English, Urdu and Pashto.</p>`;
+  app.querySelectorAll('.kid').forEach(b => b.onclick = () => openKid(b.dataset.k));
+  snap();
+}
+function openKid(id) {
+  kid = id; const k = KIDS[id]; document.documentElement.style.setProperty('--kid', k.color);
+  app.innerHTML = `<div class="kidhead"><svg viewBox="0 0 100 100" width="64" height="64">${k.pic}</svg><div><div class="nm">${T(k.name)}</div><div class="cl">${T(k.cls)}</div></div><div class="stars">${STAR()} ${S.stars[id] || 0}</div></div>
+  <h2 class="prompt" style="margin:0 0 12px">${T(W.choose)}</h2>
+  <div class="games">${k.games.map(g => `<button class="game" data-g="${g}"><span class="ic"><svg viewBox="0 0 40 40" class="ic">${GAMES[g].ic().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></span>${T(GAMES[g].t)}</button>`).join('')}</div>`;
+  app.querySelectorAll('.game').forEach(b => b.onclick = () => start(b.dataset.g));
+  snap();
+}
+function start(g) {
+  game = g; round = { n: 0, total: 10, stars: 0, q: null, tries: 0, done: false, seen: new Set() };
+  next();
+}
+function next() {
+  if (round.n >= round.total) return finish();
+  let q, guard = 0;
+  do { q = GAMES[game].gen(); } while (round.seen.has(JSON.stringify(q.prompt) + q.big + q.ans) && guard++ < 20);
+  round.seen.add(JSON.stringify(q.prompt) + q.big + q.ans);
+  round.q = q; round.n++; round.tries = 0; round.done = false; draw();
+}
+function draw() {
+  const q = round.q;
+  app.innerHTML = `<div class="bar"><div class="prog"><i style="width:${(round.n - 1) / round.total * 100}%"></i></div><b>${round.n}/${round.total}</b><span class="stars">${STAR()} ${round.stars}</span></div>
+  <section class="qcard">
+    <div class="prompt">${T(q.prompt)}</div>
+    ${q.big ? `<div class="big">${q.big}</div>` : ''}
+    ${q.vis ? `<div class="visual">${q.vis}</div>` : ''}
+    <div class="choices">${q.choices.map((c, i) => `<button class="ch ${c.word ? 'word' : ''} ${c.cls || ''}" data-i="${i}">${c.html}</button>`).join('')}</div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+  </section>
+  <div class="parent">
+    <button class="pbtn" id="say">Read aloud</button>
+    <button class="pbtn" id="show">${T(W.show)}</button>
+    <button class="pbtn main" id="nx" hidden>${T(W.next)}</button>
+  </div>
+  <p class="pnote">Parent bar: “Read aloud” uses your device's voice (English works best).</p>`;
+  app.querySelectorAll('.ch').forEach(b => b.onclick = () => answer(+b.dataset.i, b));
+  $('#say').onclick = speak; $('#show').onclick = () => reveal(false); $('#nx').onclick = next;
+}
+function answer(i, btn) {
+  if (round.done) return;
+  const q = round.q, c = q.choices[i];
+  const right = String(c.v) === String(q.ans);
+  if (right) {
+    btn.classList.add('ok'); beep(true);
+    if (round.tries === 0) round.stars++;
+    const fb = $('#fb'); fb.className = 'fb good'; fb.innerHTML = T(pick(W.good)) + (round.tries === 0 ? ' ' + `<span style="width:36px;display:inline-block">${STAR()}</span>` : '');
+    finishQ();
+  } else {
+    btn.classList.add('no'); btn.disabled = true; beep(false); round.tries++;
+    setTimeout(() => btn.classList.replace('no', 'dim'), 450);
+    const fb = $('#fb'); fb.className = 'fb bad'; fb.innerHTML = T(W.again);
+    if (round.tries >= 2) reveal(true);
+  }
+}
+function reveal(auto) {
+  if (round.done) return;
+  const q = round.q;
+  app.querySelectorAll('.ch').forEach((b, i) => { const r = String(q.choices[i].v) === String(q.ans); if (r) b.classList.add('ok'); else b.classList.add('dim'); });
+  const fb = $('#fb'); fb.className = 'fb'; fb.innerHTML = `<div>${T(W.answer)}: <b>${q.reveal}</b></div>`;
+  finishQ();
+}
+function finishQ() {
+  round.done = true; $('#show').hidden = true; const nx = $('#nx'); nx.hidden = false; nx.focus();
+  app.querySelector('.prog i').style.width = (round.n / round.total * 100) + '%';
+}
+function finish() {
+  S.stars[kid] = (S.stars[kid] || 0) + round.stars; save(); snap();
+  if (round.stars >= 7) { confetti(); beep(true); }
+  app.innerHTML = `<section class="end">
+    <div class="prompt">${T(W.got)}</div>
+    <div class="score">${round.stars} / ${round.total}</div>
+    <div class="row">${Array.from({ length: round.total }, (_, i) => STAR(i < round.stars ? '#ffc21a' : '#e6dcc4')).join('')}</div>
+    <div class="prompt" style="color:var(--kid)">${T(round.stars >= 7 ? W.good[0] : W.good[1])}</div>
+    <div class="parent"><button class="pbtn main" id="again">${T(W.again2)}</button><button class="pbtn" id="other">${T(W.other)}</button></div>
+  </section>`;
+  $('#again').onclick = () => start(game); $('#other').onclick = () => openKid(kid);
+}
+
+/* ---------- language switch, home ---------- */
+function setLang(l) {
+  S.lang = l; save(); snap();
+  document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  if (round && round.q && !round.done) draw(); else if (round && round.q && round.done) { draw(); round.done = false; reveal(); } else if (kid) openKid(kid); else home();
+}
+document.querySelectorAll('#langs button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+$('#home').onclick = home;
+document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.lang));
+
+function snap() { window.claude?.hot?.snapshot?.(() => ({ lang: S.lang, stars: S.stars })); }
+function boot(d) { if (d && d.lang) { S.lang = d.lang; S.stars = d.stars || S.stars; document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.lang)); } home(); }
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
